@@ -19,6 +19,23 @@ cp config/paths.example.env config/paths.env
 # 在 config/paths.env 中填写已获 PhysioNet 授权的本地四大数据库路径
 set -a; source config/paths.env; set +a
 bash run_all.sh
+
+# 若要重新生成补充图 S1-S4，需额外指向投稿补充材料 DOCX
+export SUPP_DOCX=/path/to/Additional_File_1_Supplementary_Material.docx
+python3 scripts/step6_generate_supp_figures_and_ga.py
 ```
 
-> 隐私合规说明：本仓库不包含任何患者个体数据（`data/` 与 `derived/` 已加入 `.gitignore`），仅提供完整可复现代码、汇总统计表及发表级图表。
+## 复现状态（2026-12-23 实测）
+
+8 个脚本全部可运行，并已用抽取脚本重跑四个队列与原文对照：
+
+| 数据库 | 原文 N（Arm 1 / Arm 0） | 本次重跑 N | 结论 |
+| :--- | :--- | :--- | :--- |
+| eICU-CRD 2.0 | 1,757（1,172 / 585） | 1,757（1,172 / 585） | 完全一致 |
+| HiRID 1.1.1 | 1,115（697 / 418） | 1,115（697 / 418） | 完全一致 |
+| MIMIC-IV 3.1 | 2,078（1,433 / 645） | 3,035（1,694 / 1,341） | 不一致 |
+| SICdb 1.0.8 | 328（220 / 108） | 239（48 / 191） | 不一致 |
+
+因此 `step2` 能复现估计流程，但不能复现投稿数值（合并 RD +4.44% vs 原文 +0.65%，外部 BLP +0.612 vs +0.941）。`results/` 与 `figures/` 中的表图是投稿分析的存档；差异的完整说明见 `docs/ANALYSIS_PIPELINE.md` 第 3 节。
+
+> 隐私合规说明：本仓库不包含任何患者个体数据（`data/` 与 `derived/` 已加入 `.gitignore`），只提供队列抽取与估计代码、汇总统计表及发表级图表。

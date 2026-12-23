@@ -10,9 +10,10 @@ from matplotlib.patches import FancyBboxPatch
 from matplotlib.gridspec import GridSpec
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 
+from _paths import DERIVED_DIR, RESULTS_DIR, FIGURE_DIR
+
 warnings.filterwarnings("ignore")
 
-D1 = "."
 OUT = str(FIGURE_DIR)
 os.makedirs(OUT, exist_ok=True)
 
@@ -51,21 +52,21 @@ AMBER = "#C97A1E"
 SLATE = "#486B94"
 GRAY = "#5B6775"
 
-em_df = pd.read_csv(os.path.join(D1, "Step4_FourDB_Effect_Modifier_MetaAnalysis.csv"))
+em_df = pd.read_csv(os.path.join(str(RESULTS_DIR), "Step4_FourDB_Effect_Modifier_MetaAnalysis.csv"))
 
-mimic_raw = pd.read_csv(os.path.join(D1, "mimic_direction1_tte.csv"))
+mimic_raw = pd.read_csv(os.path.join(str(DERIVED_DIR), "mimic_direction1_tte.csv"))
 mimic = mimic_raw[(mimic_raw["tte_arm"].isin([0, 1])) & (mimic_raw["has_vaso_24h"] == 1)].copy()
 mimic["cohort"], mimic["arm"], mimic["mort"] = "MIMIC-IV", mimic["tte_arm"].astype(int), mimic["mort_28d"].astype(float)
 
-eicu_raw = pd.read_csv(os.path.join(D1, "eicu_direction1_tte.csv"))
+eicu_raw = pd.read_csv(os.path.join(str(DERIVED_DIR), "eicu_direction1_tte.csv"))
 eicu = eicu_raw[eicu_raw["tte_arm"].isin([0, 1])].copy()
 eicu["cohort"], eicu["arm"], eicu["mort"] = "eICU-CRD", eicu["tte_arm"].astype(int), eicu["mort_28d"].astype(float)
 
-hirid_raw = pd.read_csv(os.path.join(D1, "hirid_direction1_tte.csv"))
+hirid_raw = pd.read_csv(os.path.join(str(DERIVED_DIR), "hirid_direction1_tte.csv"))
 hirid = hirid_raw[hirid_raw["tte_arm"].isin([0, 1])].copy()
 hirid["cohort"], hirid["arm"], hirid["mort"] = "HiRID", hirid["tte_arm"].astype(int), hirid["mort_icu"].astype(float)
 
-sicdb_raw = pd.read_csv(os.path.join(D1, "sicdb_direction1_tte.csv"))
+sicdb_raw = pd.read_csv(os.path.join(str(DERIVED_DIR), "sicdb_direction1_tte.csv"))
 s_a1 = (sicdb_raw["vaso_first_h"] <= 2.0) & (sicdb_raw["fluid_resus_6h_ml"] <= 2500)
 s_a0 = (sicdb_raw["vaso_first_h"] > 2.0) & (sicdb_raw["fluid_resus_6h_ml"] > 2500)
 sicdb = sicdb_raw[s_a1 | s_a0].copy()

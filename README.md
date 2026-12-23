@@ -1,6 +1,6 @@
 # Vascular Tone and Perfusion Phenotypes Govern Optimal Early Vasopressor Versus Fluid Resuscitation Strategy in Septic Shock
 
-> **End-to-end reproducible code, aggregate results, and publication figures** for the *Critical Care* research article:
+> **Analysis code, aggregate results, and publication figures** for the *Critical Care* research article:
 > **"Vascular Tone and Perfusion Phenotypes Govern Optimal Early Vasopressor Versus Fluid Resuscitation Strategy in Septic Shock: A Four-Database Cross-Continental Target Trial Emulation and Heterogeneous Treatment Effect Analysis"**
 > *(STROBE & Hernán–Robins Target Trial Emulation · N = 5,278 across 4 ICU databases and 2 continents · 5-Feature Parsimonious Physiology–Perfusion Model · MIT License)*
 > *(中文文档见 [README_zh.md](README_zh.md))*
@@ -18,6 +18,19 @@
 
 - **Exposure contrast (`tte_arm`)**: **Arm 1** = early vasopressor ≤ 2 h + restrictive 0–6 h fluid ≤ 1,000 mL; **Arm 0** = delayed vasopressor > 2 h + liberal 0–6 h fluid > 1,500 mL.
 - **Frozen 5-Feature Model**: Trained exclusively in MIMIC-IV 3.1 ($n = 2,078$) using only five bedside physiology–perfusion variables (**lactate, SBP, MAP, age, creatinine**) and evaluated **zero-shot** without local recalibration in eICU-CRD 2.0 ($n = 1,757$), HiRID 1.1.1 ($n = 1,115$), and SICdb 1.0.8 ($n = 328$).
+
+## Reproducibility Status (verified 2026-12-23)
+
+All eight scripts execute; the cohort extraction was re-run and compared with the published cohorts.
+
+| Database | Published N (Arm 1 / Arm 0) | Re-extracted N | Status |
+| :--- | :--- | :--- | :--- |
+| eICU-CRD 2.0 | 1,757 (1,172 / 585) | 1,757 (1,172 / 585) | exact |
+| HiRID 1.1.1 | 1,115 (697 / 418) | 1,115 (697 / 418) | exact |
+| MIMIC-IV 3.1 | 2,078 (1,433 / 645) | 3,035 classified (1,694 / 1,341) | differs |
+| SICdb 1.0.8 | 328 (220 / 108) | 239 (48 / 191) | differs |
+
+Re-running `step2` therefore reproduces the estimation machinery but not the submitted point estimates (pooled RD +4.44% vs +0.65%; external BLP +0.612 vs +0.941). The tables in `results/` and the figures in `figures/` are the record of the submitted analysis. `docs/ANALYSIS_PIPELINE.md` §3 documents the discrepancy in full, including which check passed and which did not.
 
 ## Repository Structure
 
@@ -77,8 +90,13 @@ set -a; source config/paths.env; set +a
 
 # 3. Run full pipeline (cohort extraction -> 5-feature AIPW/HTE/meta -> publication figures)
 bash run_all.sh
+
+# Figures S1-S4 additionally read the supplementary tables from the submission DOCX;
+# point SUPP_DOCX at your local copy of Additional_File_1_Supplementary_Material.docx
+export SUPP_DOCX=/path/to/Additional_File_1_Supplementary_Material.docx
+python3 scripts/step6_generate_supp_figures_and_ga.py
 ```
 
 ## Data Governance & Privacy
 
-No patient-level records or credentialed PhysioNet tables are stored in this repository. All patient-level derived files (`derived/`, `data/`) are excluded via `.gitignore`. Researchers with approved PhysioNet credentialing for MIMIC-IV v3.1, eICU-CRD v2.0, HiRID v1.1.1, and SICdb v1.0.8 can reproduce every table and figure end-to-end.
+No patient-level records or credentialed PhysioNet tables are stored in this repository. All patient-level derived files (`derived/`, `data/`) are excluded via `.gitignore`. Researchers with approved PhysioNet credentialing for MIMIC-IV v3.1, eICU-CRD v2.0, HiRID v1.1.1, and SICdb v1.0.8 can rebuild the analytic cohorts, re-estimate the effects, and regenerate the figures; see the reproducibility status above for the two cohorts whose re-extraction does not match the published counts.

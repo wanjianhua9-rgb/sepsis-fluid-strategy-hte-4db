@@ -10,10 +10,16 @@ from matplotlib.patches import FancyBboxPatch
 from matplotlib.gridspec import GridSpec
 from PIL import Image
 
+from _paths import DERIVED_DIR, RESULTS_DIR, FIGURE_DIR
+
 warnings.filterwarnings("ignore")
 
-D1 = "."
-D1_SUB = os.path.join(D1, "CriticalCare_Submission_Final")
+# The supplementary DOCX is an author-supplied asset (not redistributed here);
+# point SUPP_DOCX at your local copy of Additional_File_1_Supplementary_Material.docx
+SUPP_DOCX = os.environ.get(
+    "SUPP_DOCX",
+    os.path.join(os.path.dirname(str(FIGURE_DIR)), "assets", "Additional_File_1_Supplementary_Material.docx"),
+)
 OUT = str(FIGURE_DIR)
 os.makedirs(OUT, exist_ok=True)
 
@@ -52,7 +58,13 @@ AMBER = "#C97A1E"
 SLATE = "#486B94"
 GRAY = "#5B6775"
 
-supp_doc = Document(os.path.join(D1_SUB, "Additional_File_1_Supplementary_Material.docx"))
+if not os.path.exists(SUPP_DOCX):
+    raise SystemExit(
+        "Supplementary DOCX not found. Set SUPP_DOCX=/path/to/Additional_File_1_Supplementary_Material.docx "
+        "(the tables in that document are the input for Figures S1-S4)."
+    )
+
+supp_doc = Document(SUPP_DOCX)
 def docx_table_to_df(tbl):
     rows = [[c.text.strip().replace("\n", " ") for c in r.cells] for r in tbl.rows]
     return pd.DataFrame(rows[1:], columns=rows[0])
@@ -155,11 +167,11 @@ def fit_ps_logistic(df, feats):
         w -= np.linalg.solve(H, g)
     return 1.0 / (1.0 + np.exp(-np.clip(X @ w, -20, 20)))
 
-mimic_raw = pd.read_csv(os.path.join(D1, "mimic_direction1_tte.csv"))
+mimic_raw = pd.read_csv(os.path.join(str(DERIVED_DIR), "mimic_direction1_tte.csv"))
 mimic = mimic_raw[(mimic_raw["tte_arm"].isin([0, 1])) & (mimic_raw["has_vaso_24h"] == 1)].copy(); mimic["arm"] = mimic["tte_arm"].astype(int)
-eicu = pd.read_csv(os.path.join(D1, "eicu_direction1_tte.csv")); eicu = eicu[eicu["tte_arm"].isin([0, 1])].copy(); eicu["arm"] = eicu["tte_arm"].astype(int)
-hirid = pd.read_csv(os.path.join(D1, "hirid_direction1_tte.csv")); hirid = hirid[hirid["tte_arm"].isin([0, 1])].copy(); hirid["arm"] = hirid["tte_arm"].astype(int)
-sicdb_raw = pd.read_csv(os.path.join(D1, "sicdb_direction1_tte.csv"))
+eicu = pd.read_csv(os.path.join(str(DERIVED_DIR), "eicu_direction1_tte.csv")); eicu = eicu[eicu["tte_arm"].isin([0, 1])].copy(); eicu["arm"] = eicu["tte_arm"].astype(int)
+hirid = pd.read_csv(os.path.join(str(DERIVED_DIR), "hirid_direction1_tte.csv")); hirid = hirid[hirid["tte_arm"].isin([0, 1])].copy(); hirid["arm"] = hirid["tte_arm"].astype(int)
+sicdb_raw = pd.read_csv(os.path.join(str(DERIVED_DIR), "sicdb_direction1_tte.csv"))
 s_a1 = (sicdb_raw["vaso_first_h"] <= 2.0) & (sicdb_raw["fluid_resus_6h_ml"] <= 2500)
 s_a0 = (sicdb_raw["vaso_first_h"] > 2.0) & (sicdb_raw["fluid_resus_6h_ml"] > 2500)
 sicdb = sicdb_raw[s_a1 | s_a0].copy(); sicdb["arm"] = np.where(s_a1[s_a1 | s_a0], 1, 0)
@@ -218,25 +230,46 @@ add_badge(axA, "A", "HiRID Primary (n = 1,115) vs Lactate >2 mmol/L (n = 606) by
 q_col0 = t_q.columns[0]
 q_hirid = t_q[t_q[q_col0].str.contains("HiRID") & ~t_q[q_col0].str.contains("Lactate")].copy()
 q_hlac = t_q[t_q[q_col0].str.contains("Lactate")].copy()
-xq = np.arange(4)
 y_h = [fnum(v) for v in q_hirid.iloc[:4, 4].values]
 lo_h = [fnum(v) for v in q_hirid.iloc[:4, 5].values]
 hi_h = [fnum(v) for v in q_hirid.iloc[:4, 6].values]
 y_l = [fnum(v) for v in q_hlac.iloc[:4, 4].values]
 lo_l = [fnum(v) for v in q_hlac.iloc[:4, 5].values]
 hi_l = [fnum(v) for v in q_hlac.iloc[:4, 6].values]
-axA.axhline(0, color="#0F172A", linestyle="--", lw=1.2)
-axA.errorbar(xq - 0.13, y_h, yerr=[np.array(y_h)-np.array(lo_h), np.array(hi_h)-np.array(y_h)],
-             fmt="o-", color=NAVY, lw=2.6, capsize=5, markersize=8.5, label="HiRID Primary (n = 1,115; AUTOC +1.65%)")
-axA.errorbar(xq + 0.13, y_l, yerr=[np.array(y_l)-np.array(lo_l), np.array(hi_l)-np.array(y_l)],
-             fmt="s--", color=TEAL, lw=2.6, capsize=5, markersize=8.5, label="HiRID Lactate >2 Sens (n = 606; AUTOC +4.34%)")
-for xi, yh, yl in zip(xq, y_h, y_l):
-    axA.text(xi - 0.17, yh + 1.5, f"{yh:+.1f}%", ha="right", va="bottom", fontsize=11.7, fontweight="bold", color=NAVY)
-    axA.text(xi + 0.17, yl - 1.8, f"{yl:+.1f}%", ha="left", va="top", fontsize=11.7, fontweight="bold", color=TEAL)
-axA.set_xticks(xq); axA.set_xticklabels(["Q1\n(Strongest Arm 1)", "Q2", "Q3", "Q4\n(Strongest Arm 0)"], fontweight="bold", fontsize=12.7)
-axA.set_ylabel("Observed AIPW ICU Mortality RD (%)")
-axA.set_xlim(-0.52, 3.48); axA.set_ylim(-31, 23.0); axA.grid(True, linestyle="--", alpha=0.55)
-axA.legend(frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=12.0, loc="upper left")
+
+n_q = int(min(len(y_h), len(y_l), 4))
+if n_q == 0:
+    # The quartile-calibration block is absent from the supplied supplementary DOCX
+    # layout (the table that carried it at submission time is no longer in the file).
+    # Skip the panel instead of silently plotting a wrong subset.
+    axA.text(0.5, 0.5,
+             "Quartile calibration rows for 'HiRID Primary' and\n"
+             "'HiRID Lactate >2 mmol/L' are not present in the supplied\n"
+             "supplementary DOCX; panel A is skipped.\n"
+             "See docs/ANALYSIS_PIPELINE.md (step 6 caveat).",
+             transform=axA.transAxes, ha="center", va="center", fontsize=12.5,
+             fontweight="bold", color="#B91C1C",
+             bbox=dict(boxstyle="round,pad=0.5", facecolor="#FEF2F2", edgecolor="#FCA5A5"))
+    axA.set_xticks([]); axA.set_yticks([])
+    print("[WARN] Figure S3 panel A skipped: quartile calibration table not found in SUPP_DOCX.")
+else:
+    xq = np.arange(n_q)
+    y_h, lo_h, hi_h = y_h[:n_q], lo_h[:n_q], hi_h[:n_q]
+    y_l, lo_l, hi_l = y_l[:n_q], lo_l[:n_q], hi_l[:n_q]
+    axA.axhline(0, color="#0F172A", linestyle="--", lw=1.2)
+    axA.errorbar(xq - 0.13, y_h, yerr=[np.array(y_h)-np.array(lo_h), np.array(hi_h)-np.array(y_h)],
+                 fmt="o-", color=NAVY, lw=2.6, capsize=5, markersize=8.5, label="HiRID Primary (n = 1,115; AUTOC +1.65%)")
+    axA.errorbar(xq + 0.13, y_l, yerr=[np.array(y_l)-np.array(lo_l), np.array(hi_l)-np.array(y_l)],
+                 fmt="s--", color=TEAL, lw=2.6, capsize=5, markersize=8.5, label="HiRID Lactate >2 Sens (n = 606; AUTOC +4.34%)")
+    for xi, yh, yl in zip(xq, y_h, y_l):
+        axA.text(xi - 0.17, yh + 1.5, f"{yh:+.1f}%", ha="right", va="bottom", fontsize=11.7, fontweight="bold", color=NAVY)
+        axA.text(xi + 0.17, yl - 1.8, f"{yl:+.1f}%", ha="left", va="top", fontsize=11.7, fontweight="bold", color=TEAL)
+    axA.set_xticks(xq)
+    axA.set_xticklabels(["Q1\n(Strongest Arm 1)", "Q2", "Q3", "Q4\n(Strongest Arm 0)"][:n_q], fontweight="bold", fontsize=12.7)
+    axA.set_ylabel("Observed AIPW ICU Mortality RD (%)")
+    axA.set_xlim(-0.52, max(3.48, n_q - 0.52)); axA.set_ylim(-31, 23.0)
+    axA.grid(True, linestyle="--", alpha=0.55)
+    axA.legend(frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=12.0, loc="upper left")
 
 axB = fig.add_subplot(gs_top[0, 1])
 add_badge(axB, "B", "5-Feature Model Predicted vs Observed Calibration (External Subgroups)", x=-0.10, y=1.05)
