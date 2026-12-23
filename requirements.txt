@@ -1,0 +1,4 @@
+# Cohort extraction and feasibility audit only: the scripts in this repository
+# use numpy and pandas exclusively (no scipy / statsmodels / scikit-learn).
+numpy>=1.24.0
+pandas>=2.0.0

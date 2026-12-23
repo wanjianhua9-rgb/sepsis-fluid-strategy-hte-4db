@@ -1,0 +1,7 @@
+Database,Outcome,N,ATE_pp,ATE_SE,BLP_Slope,BLP_SE,Pct_Rec_EarlyVaso,ARR_vs_Liberal_pp,ARR_vs_Liberal_SE,ARR_vs_EarlyAll_pp,ARR_vs_EarlyAll_SE,Endpoint_Group
+MIMIC-IV,mort_28d,2078,3.58,2.52,1.126,0.408,22.5,2.69,1.4,6.28,2.1,28-Day Mortality
+MIMIC-IV,mort_hosp,2078,0.25,2.53,1.116,0.405,22.5,3.4,1.41,3.65,2.1,Harmonized Hosp/ICU
+eICU-CRD,mort_28d,1757,6.14,2.41,0.941,0.271,16.3,-0.32,1.03,5.81,2.19,28-Day Mortality
+eICU-CRD,mort_hosp,1757,6.13,2.44,0.931,0.273,16.3,-0.37,1.04,5.76,2.2,Harmonized Hosp/ICU
+HiRID,mort_icu,1115,-5.42,2.57,0.611,0.592,5.4,0.64,0.98,-4.79,2.38,Harmonized Hosp/ICU
+SICdb,mort_28d,328,4.11,5.95,-0.048,0.542,17.7,-3.57,1.78,0.55,5.68,28-Day Mortality

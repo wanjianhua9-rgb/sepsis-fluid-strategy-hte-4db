@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# macOS metadata & AppleDouble sidecars
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Credentialed raw databases and any local path configuration
+data/
+raw_data/
+config/paths.env
+
+# Patient-level analytic wide tables produced by the extraction scripts
+derived/
+*.pkl
+*.parquet
+*.feather
+*.duckdb
+*.sqlite
+*.db
+
+# Local submission workspaces
+submission_local/

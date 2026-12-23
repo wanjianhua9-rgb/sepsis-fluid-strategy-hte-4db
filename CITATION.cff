@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this codebase, please cite the accompanying manuscript."
+title: "Vascular tone and perfusion phenotypes govern optimal early vasopressor versus fluid resuscitation strategy in septic shock: a four-database cross-continental target trial emulation and heterogeneous treatment effect analysis"
+type: software
+version: "1.0.0"
+date-released: "2026-12-23"
+license: MIT
+keywords:
+  - septic shock
+  - fluid therapy
+  - vasopressor timing
+  - target trial emulation
+  - heterogeneous treatment effect
+  - transportability
+  - MIMIC-IV
+  - eICU-CRD
+  - SICdb
+  - HiRID
+authors:
+  - family-names: "Corresponding Author"
+    given-names: "To Be Completed"
+repository-code: "https://github.com/wanjianhua9-rgb/sepsis-fluid-strategy-hte-4db"

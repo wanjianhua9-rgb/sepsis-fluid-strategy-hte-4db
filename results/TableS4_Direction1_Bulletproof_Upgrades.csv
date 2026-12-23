@@ -1,0 +1,5 @@
+Sensitivity_Analysis,External_N,Pooled_BLP,BLP_95CI_Low,BLP_95CI_High,BLP_P,BLP_I2,ARR_vs_Liberal_pp,ARR_vs_Liberal_P,NNT_vs_Liberal,ARR_vs_EarlyAll_pp,ARR_vs_EarlyAll_P,NNT_vs_EarlyAll
+Primary External (eICU 28d + HiRID ICU + SICdb 28d),3200,0.724,0.285,1.164,0.0012,26.1,-0.33,0.6153,,0.92,0.5528,108.7
+Leave-SICdb-Out External (eICU 28d + HiRID ICU),2872,0.884,0.401,1.367,0.0003,0.0,0.18,0.7957,543.9,0.95,0.5556,105.3
+Harmonized Short-Term External (eICU Hosp + HiRID ICU),2872,0.875,0.389,1.361,0.0004,0.0,0.16,0.8171,606.2,0.9,0.5779,111.2
+Strict 28-Day Only External (eICU 28d + SICdb 28d),2085,0.743,0.268,1.218,0.0022,62.5,-1.14,0.2029,,5.13,0.0121,19.5
