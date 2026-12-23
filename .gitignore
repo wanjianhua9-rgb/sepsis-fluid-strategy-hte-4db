@@ -1,30 +1,13 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
-*.egg-info/
+# Patient-level data & credentialed PhysioNet sources (NEVER commit)
+data/
+derived/
+*.parquet
+*_direction1_tte.csv
 
-# macOS metadata & AppleDouble sidecars
+# Python / OS artifacts
+__pycache__/
+*.pyc
 .DS_Store
 ._*
-.Spotlight-V100
-.Trashes
-
-# Credentialed raw databases and any local path configuration
-data/
-raw_data/
+.env
 config/paths.env
-
-# Patient-level analytic wide tables produced by the extraction scripts
-derived/
-*.pkl
-*.parquet
-*.feather
-*.duckdb
-*.sqlite
-*.db
-
-# Local submission workspaces
-submission_local/

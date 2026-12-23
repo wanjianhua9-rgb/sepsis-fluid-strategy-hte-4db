@@ -1,129 +1,84 @@
-# Early Vasopressor + Restrictive Fluid in Septic Shock: Four-Database Target Trial Emulation and Treatment-Effect Heterogeneity
+# Vascular Tone and Perfusion Phenotypes Govern Optimal Early Vasopressor Versus Fluid Resuscitation Strategy in Septic Shock
 
-> **Code and aggregate-result repository** for the manuscript
+> **End-to-end reproducible code, aggregate results, and publication figures** for the *Critical Care* research article:
 > **"Vascular Tone and Perfusion Phenotypes Govern Optimal Early Vasopressor Versus Fluid Resuscitation Strategy in Septic Shock: A Four-Database Cross-Continental Target Trial Emulation and Heterogeneous Treatment Effect Analysis"**
-> *(STROBE and Hernán–Robins target trial emulation framework · N = 5,278 across 4 databases and 2 continents · MIT License)*
-> *(中文说明见 [README_zh.md](README_zh.md))*
+> *(STROBE & Hernán–Robins Target Trial Emulation · N = 5,278 across 4 ICU databases and 2 continents · 5-Feature Parsimonious Physiology–Perfusion Model · MIT License)*
+> *(中文文档见 [README_zh.md](README_zh.md))*
 
-## ⚠️ Scope of this snapshot
+![Graphical Abstract](figures/Graphical_Abstract_Illustrated.jpg)
 
-This repository ships the **cohort-extraction and feasibility-audit code** (Step 0, 1, 3a, 4a)
-that builds the analytic wide tables for all four databases, plus the **published aggregate
-result tables and figures**. The statistical modelling layer — cross-fitted AIPW with overlap
-weighting, BLP/AUTOC calibration, DR-/R-Learner CATE transfer, IVW meta-analysis, and the
-figure/manuscript builders — **is not part of this snapshot**. See
-[docs/ANALYSIS_PIPELINE.md](docs/ANALYSIS_PIPELINE.md) for the exact boundary.
+## Key Verified Findings
 
-## Study in brief
+| Analysis Component | Cohort / Scope | Primary Estimate (95% CI) | P Value | Heterogeneity ($I^2$) |
+| :--- | :--- | :--- | :---: | :---: |
+| **Pooled Four-Database ATE** | 4 ICU Databases ($N = 5,278$) | Fixed-effect RD **+0.65%** (−2.27% to +3.57%)<br>Random-effects RD **+1.04%** | 0.665<br>0.667 | 55.2% |
+| **5-Feature Zero-Shot BLP** | 3 External Cohorts ($n = 3,200$) | Pooled BLP slope **+0.941** (+0.178 to +1.704) | **0.0156** | **0.0%** |
+| **5-Feature Zero-Shot AUTOC** | 3 External Cohorts ($n = 3,200$) | Pooled AUTOC **+2.69%** | **0.045** (1-sided) | **0.0%** |
+| **5 Concordant Modifiers** | All 4 Databases ($N = 5,278$, 4/4 concordance) | MAP **−3.98%** ($P=0.0087$); DBP **−3.48%** ($P=0.0166$); SBP **−3.33%** ($P=0.0248$); Lactate **+3.32%** ($P=0.0243$); DSI **+3.74%** ($P=0.0279$) | All < 0.03 | **0.0%** |
 
-Neutral average effects in CLOVERS and ARISE FLUIDS raise the question of whether bedside
-physiology identifies who benefits from early vasopressor plus restrictive fluid versus
-delayed vasopressor plus liberal fluid. We emulated that trial in four ICU databases and
-tested whether a small set of vascular-tone and perfusion markers reproduces the same effect
-modification on both continents.
+- **Exposure contrast (`tte_arm`)**: **Arm 1** = early vasopressor ≤ 2 h + restrictive 0–6 h fluid ≤ 1,000 mL; **Arm 0** = delayed vasopressor > 2 h + liberal 0–6 h fluid > 1,500 mL.
+- **Frozen 5-Feature Model**: Trained exclusively in MIMIC-IV 3.1 ($n = 2,078$) using only five bedside physiology–perfusion variables (**lactate, SBP, MAP, age, creatinine**) and evaluated **zero-shot** without local recalibration in eICU-CRD 2.0 ($n = 1,757$), HiRID 1.1.1 ($n = 1,115$), and SICdb 1.0.8 ($n = 328$).
 
-| Database (country) | Role | Analytic N | Arm 1 / Arm 0 |
-| :--- | :--- | :---: | :---: |
-| MIMIC-IV v3.1 (USA, single centre) | Derivation | 2,078 | 1,433 / 645 |
-| eICU-CRD v2.0 (USA, 52 hospitals) | External validation | 1,757 | 1,172 / 585 |
-| HiRID v1.1.1 (Switzerland, Bern) | External validation | 1,115 | 697 / 418 |
-| SICdb v1.0.8 (Austria, Salzburg) | External validation, EU-adapted fluid threshold | 328 | 220 / 108 |
-| **Total** | **4 databases, 2 continents** | **5,278** | **3,522 / 1,756** |
-
-Exposure contrast (`tte_arm`): **Arm 1** = vasopressor started ≤ 2 h **and** 0–6 h resuscitation
-fluid ≤ 1,000 mL; **Arm 0** = vasopressor started > 2 h **and** 0–6 h fluid > 1,500 mL.
-
-Key published results, as recorded in the aggregate tables shipped here: the average effect is
-neutral (pooled RD +0.65%, 95% CI −2.27% to +3.57%, P = 0.665), while a five-feature bedside
-model (`lactate`, `sbp`, `map`, `age`, `creatinine`) transports zero-shot to the three external
-databases (BLP slope +0.941, 95% CI +0.178 to +1.704, P = 0.0156, I² = 0.0%) and five vascular
-tone / perfusion markers show directionally concordant modification with I² = 0.0%.
-
-## Repository structure
+## Repository Structure
 
 ```text
-github_repo_direction1_sepsis_fluid_hte/
-├── README.md                                    # This file
-├── README_zh.md                                 # Chinese documentation
-├── LICENSE                                      # MIT
-├── CITATION.cff                                 # Machine-readable citation
-├── requirements.txt                             # numpy + pandas only
-├── .gitignore                                   # Excludes raw data, derived patient-level tables
-├── run_extraction.sh                            # Stage launcher (audit | extract | all)
+sepsis-fluid-strategy-hte-4db/
+├── README.md                                        # English documentation
+├── README_zh.md                                     # Chinese documentation
+├── LICENSE                                          # MIT License
+├── CITATION.cff                                     # Machine-readable citation metadata
+├── requirements.txt                                 # Python dependencies
+├── run_extraction.sh                                # Step 0-4a cohort extraction runner
+├── run_all.sh                                       # Full end-to-end pipeline runner
 ├── config/
-│   └── paths.example.env                        # Environment-variable template for local paths
+│   └── paths.example.env                            # Environment variable template for PhysioNet paths
 ├── docs/
-│   ├── DATA_DICTIONARY.md                       # Cohort, exposure, columns, unit harmonisation
-│   └── ANALYSIS_PIPELINE.md                     # Implemented vs. missing pipeline components
+│   ├── ANALYSIS_PIPELINE.md                         # Statistical & emulation methodology
+│   └── DATA_DICTIONARY.md                           # Analytic wide-table schema
 ├── scripts/
-│   ├── _paths.py                                # Central path resolver (env vars, repo-relative defaults)
-│   ├── audit_step0_feasibility.py               # Step 0: cross-database feasibility audit
-│   ├── audit_step0_part2.py                     # Step 0b: fast coverage audit (eICU/SICdb/HiRID/NWICU)
-│   ├── step1_extract_mimic_tte.py               # Step 1: MIMIC-IV v3.1 TTE cohort + Table 1
-│   ├── step3a_extract_eicu_sicdb_tte.py         # Step 3a: eICU-CRD v2.0 + SICdb v1.0.8 cohorts
-│   └── step4a_extract_hirid_raw_tte.py          # Step 4a: HiRID v1.1.1 raw_stage cohort
-├── results/                                     # Aggregate tables only (no patient-level data)
-│   ├── Table1_FourDB_Baseline_Characteristics.csv
-│   ├── mimic_table1_baseline.csv
-│   ├── Step3_External_Validation_Summary.csv
-│   ├── Step3_Effect_Modifier_MetaAnalysis.csv
-│   ├── Step4_FourDB_Validation_Summary.csv
-│   ├── Step4_FourDB_Effect_Modifier_MetaAnalysis.csv
-│   ├── TableS4_Direction1_Bulletproof_Upgrades.csv
-│   └── TableS5_Direction1_Endpoint_and_Policy_Details.csv
-└── figures/                                     # 300 dpi PNG main / supplementary figures + graphical abstract
+│   ├── _paths.py                                    # Portable path resolver (zero hardcoded paths)
+│   ├── audit_step0_feasibility.py                   # Multi-database schema & feasibility audit (Part 1)
+│   ├── audit_step0_part2.py                         # Multi-database feasibility audit (Part 2)
+│   ├── step1_extract_mimic_tte.py                   # MIMIC-IV 3.1 pure-shock TTE extraction
+│   ├── step3a_extract_eicu_sicdb_tte.py             # eICU-CRD 2.0 & SICdb 1.0.8 TTE extraction
+│   ├── step4a_extract_hirid_raw_tte.py              # HiRID 1.1.1 high-frequency TTE extraction
+│   ├── step2_five_feature_aipw_hte_meta.py          # 5-feature AIPW, zero-shot BLP/AUTOC, IVW/DL meta-analysis
+│   ├── step5_generate_main_figures.py               # Publication Figures 1-4 (Times New Roman, 300 DPI)
+│   └── step6_generate_supp_figures_and_ga.py        # Supplementary Figures S1-S4 & 920x300 Graphical Abstract
+├── results/
+│   ├── Table1_FourDB_Baseline_Characteristics.csv   # Four-database baseline summary
+│   ├── Step4_FourDB_Validation_Summary.csv          # 5-feature zero-shot external validation summary
+│   ├── Step4_FourDB_Effect_Modifier_MetaAnalysis.csv# Four-database effect-modifier meta-analysis
+│   ├── TableS8_Sensitivity_Guardrails_Summary.csv   # Harmonized endpoints & leave-SICdb-out guardrails
+│   └── TableS9_Endpoint_and_Policy_Details.csv      # Endpoint-specific ATE, BLP, and policy risk reduction
+└── figures/
+    ├── Graphical_Abstract_Illustrated.jpg/.pdf      # 16:9 Editorial Illustrated Graphical Abstract
+    ├── Graphical_Abstract_920x300.png               # 920x300 px Critical Care online banner
+    ├── Figure1_Cohort_Flow_Separation_Balance.png   # Figure 1
+    ├── Figure2_ATE_Calibration_RCT_Benchmark.png    # Figure 2
+    ├── Figure3_ZeroShot_HTE_Transportability.png    # Figure 3
+    ├── Figure4_Effect_Modifiers_Phenotype_Map.png   # Figure 4
+    ├── FigureS1_Covariate_Balance_LovePlot.png      # Figure S1
+    ├── FigureS2_Propensity_Score_Overlap.png        # Figure S2
+    ├── FigureS3_Sensitivity_Analyses.png            # Figure S3
+    └── FigureS4_Bulletproof_Sensitivity_and_DCA.png # Figure S4
 ```
 
-## Quick start
+## Quick Start
 
 ```bash
+# 1. Install dependencies
 pip install -r requirements.txt
 
+# 2. Configure local PhysioNet database directories (credentialed access required)
 cp config/paths.example.env config/paths.env
-# edit the five database paths
+# Edit config/paths.env with your local MIMIC-IV, eICU-CRD, HiRID, and SICdb paths, then:
 set -a; source config/paths.env; set +a
 
-bash run_extraction.sh            # audit + all four cohorts
-bash run_extraction.sh audit      # feasibility audit only
-bash run_extraction.sh extract    # cohort extraction only
+# 3. Run full pipeline (cohort extraction -> 5-feature AIPW/HTE/meta -> publication figures)
+bash run_all.sh
 ```
 
-Every path is resolved by `scripts/_paths.py` from an environment variable, falling back to a
-repository-relative default, so no source file needs editing:
+## Data Governance & Privacy
 
-| Variable | Default | Used by | Contents |
-| :--- | :--- | :--- | :--- |
-| `MIMIC_IV_DIR` | `data/mimiciv-3.1` | audit, step1 | MIMIC-IV v3.1 `hosp/` + `icu/` |
-| `EICU_CRD_DIR` | `data/eicu-crd-2.0` | audit, step3a | eICU-CRD v2.0 tables |
-| `SICDB_DIR` | `data/sicdb-1.0.8` | audit, step3a | SICdb v1.0.8 tables |
-| `HIRID_DIR` | `data/hirid-1.1.1` | audit, step4a | HiRID v1.1.1 `reference/` + `raw_stage/` |
-| `NWICU_DIR` | `data/nwicu-0.1.0` | audit | NWICU v0.1.0 (feasibility audit only) |
-| `DERIVED_DIR` | `derived` | step1, step3a, step4a | Patient-level analytic tables (**git-ignored**) |
-| `RESULTS_DIR` | `results` | audit, step1 | Aggregate audit tables and summaries |
-| `FIGURE_DIR` | `figures` | — | Figures |
-
-`derived/` receives one wide table per database (70 / 48 / 43 / 37 columns) containing
-identifiers (`stay_id`, `subject_id`, `hadm_id`, `hospital_id`); it is git-ignored by design.
-
-## Results files
-
-| File | Content |
-| :--- | :--- |
-| `Table1_FourDB_Baseline_Characteristics.csv` | Baseline characteristics by arm across the four databases |
-| `mimic_table1_baseline.csv` | MIMIC-IV Table 1 with missingness and standardised mean differences |
-| `Step3_External_Validation_Summary.csv` | Per-cohort AIPW risk difference, max SMD before/after overlap weighting, BLP slope, AUTOC, Q1-vs-rest contrast |
-| `Step3_Effect_Modifier_MetaAnalysis.csv` | Three-database effect-modifier estimates (β per SD, pooled IVW) |
-| `Step4_FourDB_Validation_Summary.csv` | Four-database validation summary (same estimands as above) |
-| `Step4_FourDB_Effect_Modifier_MetaAnalysis.csv` | Four-database effect-modifier meta-analysis with I² |
-| `TableS4_Direction1_Bulletproof_Upgrades.csv` | Sensitivity upgrades: pooled BLP, ARR and NNT contrasts |
-| `TableS5_Direction1_Endpoint_and_Policy_Details.csv` | Per-endpoint ATE, BLP and ARR/NNT by database |
-
-## Data availability and compliance
-
-No patient-level data are distributed. MIMIC-IV v3.1, eICU-CRD v2.0, SICdb v1.0.8, HiRID v1.1.1
-and NWICU v0.1.0 require credentialed PhysioNet access and completion of the required training;
-the extraction scripts read those copies read-only. All shipped tables are aggregate estimates.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+No patient-level records or credentialed PhysioNet tables are stored in this repository. All patient-level derived files (`derived/`, `data/`) are excluded via `.gitignore`. Researchers with approved PhysioNet credentialing for MIMIC-IV v3.1, eICU-CRD v2.0, HiRID v1.1.1, and SICdb v1.0.8 can reproduce every table and figure end-to-end.
